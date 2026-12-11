@@ -1,0 +1,91 @@
+// Trage hier nach dem Erstellen deines Cloudflare Workers dessen URL ein.
+// Beispiel: https://device-inspector-api.DEIN-NAME.workers.dev
+const WORKER_URL = "PASTE_YOUR_CLOUDFLARE_WORKER_URL_HERE";
+
+const scanButton = document.querySelector("#scanButton");
+const sendButton = document.querySelector("#sendButton");
+const consent = document.querySelector("#consent");
+const results = document.querySelector("#results");
+const statusMessage = document.querySelector("#statusMessage");
+
+let deviceData = null;
+
+function setText(id, value) {
+  document.getElementById(id).textContent = value || "Nicht verfügbar";
+}
+function displayStatus(message) {
+  statusMessage.textContent = message;
+}
+
+async function collectDeviceInfo() {
+  let battery = "Nicht unterstützt / unbekannt";
+  if (typeof navigator.getBattery === "function") {
+    try {
+      const batteryInfo = await navigator.getBattery();
+      battery = batteryInfo.level == null ? "Unbekannt" : `${Math.round(batteryInfo.level * 100)} %`;
+      if (batteryInfo.charging) battery += " (lädt)";
+    } catch {
+      battery = "Vom Browser nicht freigegeben";
+    }
+  }
+
+  return {
+    userAgent: navigator.userAgent || "Nicht verfügbar",
+    platform: navigator.userAgentData?.platform || navigator.platform || "Nicht verfügbar",
+    screen: `${window.screen.width} × ${window.screen.height} (${window.devicePixelRatio || 1}x)`,
+    language: navigator.language || "Nicht verfügbar",
+    cores: navigator.hardwareConcurrency ? String(navigator.hardwareConcurrency) : "Nicht verfügbar",
+    memory: navigator.deviceMemory ? `ca. ${navigator.deviceMemory} GB` : "Nicht verfügbar",
+    battery
+  };
+}
+
+scanButton.addEventListener("click", async () => {
+  scanButton.disabled = true;
+  displayStatus("Lese lokal verfügbare Informationen …");
+  deviceData = await collectDeviceInfo();
+  setText("browser", deviceData.userAgent);
+  setText("platform", deviceData.platform);
+  setText("screenSize", deviceData.screen);
+  setText("language", deviceData.language);
+  setText("cores", deviceData.cores);
+  setText("memory", deviceData.memory);
+  setText("battery", deviceData.battery);
+  results.hidden = false;
+  scanButton.disabled = false;
+  sendButton.disabled = !consent.checked;
+  displayStatus("Die Anzeige war lokal. Es wurde noch nichts gesendet.");
+});
+
+consent.addEventListener("change", () => {
+  sendButton.disabled = !(consent.checked && deviceData);
+  if (!consent.checked) displayStatus("Zustimmung entfernt. Es wird nichts gesendet.");
+});
+
+sendButton.addEventListener("click", async () => {
+  if (!consent.checked || !deviceData) {
+    displayStatus("Bitte zeige erst die Informationen an und stimme dann ausdrücklich zu.");
+    return;
+  }
+  if (!WORKER_URL.startsWith("https://") || WORKER_URL.includes("PASTE_YOUR")) {
+    displayStatus("Noch nicht eingerichtet: Trage zuerst die URL deines Cloudflare Workers in script.js ein.");
+    return;
+  }
+
+  sendButton.disabled = true;
+  displayStatus("Sende die bestätigten Informationen …");
+  try {
+    const response = await fetch(WORKER_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ consented: true, device: deviceData })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+    displayStatus("Erfolgreich gesendet. Du kannst diese Seite jetzt schließen.");
+  } catch (error) {
+    displayStatus(`Senden fehlgeschlagen: ${error.message}. Prüfe Worker-URL, Secrets und ALLOWED_ORIGIN.`);
+  } finally {
+    sendButton.disabled = !consent.checked;
+  }
+});
