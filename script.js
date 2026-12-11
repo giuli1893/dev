@@ -1,6 +1,6 @@
 // Trage hier nach dem Erstellen deines Cloudflare Workers dessen URL ein.
 // Beispiel: https://device-inspector-api.DEIN-NAME.workers.dev
-const WORKER_URL = "lingering-shadow-6585.chat-abi-9073342e.workers.dev";
+const WORKER_URL = "https://lingering-shadow-6585.chat-abi-9073342e.workers.dev";
 
 const scanButton = document.querySelector("#scanButton");
 const sendButton = document.querySelector("#sendButton");
