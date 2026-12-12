@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050806">
+  <title>DEVICE_INSPECTOR</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="binary-rain" aria-hidden="true"></div>
+  <main class="terminal">
+    <div class="status"><span class="dot"></span> SYSTEM ONLINE</div>
+    <h1>DEVICE<span>_</span>INSPECTOR</h1>
+    <p class="subtitle">BROWSER DIAGNOSTIC INTERFACE</p>
+    <div class="divider"></div>
+    <p class="intro">Automatischer End-to-End-Test für deine eigene Test-URL.</p>
+    <div id="notice" class="notice notice-box">Normaler Modus: Es werden keine Geräteinformationen an Telegram gesendet. Öffne für deinen privaten Test die spezielle Test-URL aus der README.</div>
+    <section id="results" class="results" hidden aria-live="polite">
+      <div class="result-row"><span>Browser / User-Agent</span><code id="browser">—</code></div>
+      <div class="result-row"><span>Plattform</span><code id="platform">—</code></div>
+      <div class="result-row"><span>Bildschirm</span><code id="screenSize">—</code></div>
+      <div class="result-row"><span>Sprache</span><code id="language">—</code></div>
+      <div class="result-row"><span>Logische Prozessoren</span><code id="cores">—</code></div>
+      <div class="result-row"><span>Arbeitsspeicher (ungefähre Angabe)</span><code id="memory">—</code></div>
+      <div class="result-row"><span>Akkustand</span><code id="battery">Nicht unterstützt / unbekannt</code></div>
+    </section>
+    <p id="statusMessage" class="status-message" role="status" aria-live="polite"></p>
+    <footer>DEVICE INSPECTOR <span>•</span> PRIVATE AUTO-TEST</footer>
+  </main>
+</body>
+</html>
