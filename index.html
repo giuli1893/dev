@@ -1,20 +1,38 @@
 <!doctype html>
 <html lang="de">
 <head>
-   <meta charset="utf-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#050806">
-  <title>DEVICE_INSPECTOR</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
-
+  <title>DIS</title>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
 <body>
-  <h1>hi</h1>
-  <h1>hi</h1>
+  <div class="binary-rain" aria-hidden="true"></div>
+  <main class="terminal">
+    <div class="status"><span class="dot"></span>  </div>
+    <h1><span>_</span></h1>
+    <p class="subtitle"></p>
+    <div class="divider"></div>
+    <p class="intro"></p>
 
+    <div id="notice" class="notice notice-box">
+      <strong></strong> <code>#autotest=…</code>
+    </div>
+
+    <section id="results" class="results" hidden aria-live="polite">
+      <div class="result-row"><span></span><code id="browser">—</code></div>
+      <div class="result-row"><span></span><code id="platform">—</code></div>
+      <div class="result-row"><span></span><code id="screenSize">—</code></div>
+      <div class="result-row"><span></span><code id="language">—</code></div>
+      <div class="result-row"><span> HI</span><code id="cores">—</code></div>
+      <div class="result-row"><span>  <span><code id="memory">—</code></div>
+      <div class="result-row"><span></span><code id="battery">   </code></div>
+    </section>
+
+    <p id="statusMessage" class="status-message" role="status" aria-live="polite">  </p>
+    <footer>  <span></span>  </footer>
   </main>
 </body>
 </html>
